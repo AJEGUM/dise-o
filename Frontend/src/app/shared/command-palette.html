@@ -1,0 +1,57 @@
+@if (ui.paletteOpen()) {
+  <div class="overlay" (click)="close()" aria-hidden="true"></div>
+  <div
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Buscar y ejecutar comandos"
+    (keydown)="onKey($event)"
+  >
+    <div class="flex items-center gap-3 px-4">
+      <app-icon class="text-[var(--muted)]" [icon]="icons.Search" [size]="18" />
+      <input
+        #input
+        class="h-14 flex-1 bg-transparent text-[1rem] outline-none placeholder:text-[var(--muted)]"
+        placeholder="Busca páginas, proyectos o acciones…"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cmd-list"
+        [attr.aria-activedescendant]="results()[cursor()] ? 'cmd-' + cursor() : null"
+      />
+      <span class="kbd">Esc</span>
+    </div>
+
+    <div #list id="cmd-list" class="list" role="listbox">
+      @for (g of groups(); track g.name) {
+        <p class="px-3 pb-1 pt-3 text-xs font-medium text-[var(--muted)]">{{ g.name }}</p>
+        @for (it of g.items; track it.cmd.id) {
+          <button
+            type="button"
+            class="item"
+            role="option"
+            [id]="'cmd-' + it.index"
+            [attr.data-active]="cursor() === it.index"
+            [attr.aria-selected]="cursor() === it.index"
+            (mousemove)="cursor.set(it.index)"
+            (click)="exec(it.cmd)"
+          >
+            @if (it.cmd.swatch) {
+              <span class="size-[18px] rounded-md" [style.background]="it.cmd.swatch"></span>
+            } @else if (it.cmd.icon) {
+              <app-icon class="text-[var(--muted)]" [icon]="it.cmd.icon" [size]="18" />
+            }
+            <span class="font-medium">{{ it.cmd.label }}</span>
+            @if (it.cmd.hint) {
+              <span class="truncate text-[0.82rem] text-[var(--muted)]">{{ it.cmd.hint }}</span>
+            }
+            <app-icon class="enter ml-auto text-[var(--muted)]" [icon]="icons.CornerDownLeft" [size]="15" />
+          </button>
+        }
+      } @empty {
+        <p class="px-4 py-10 text-center text-sm text-[var(--muted)]">Nada coincide con “{{ query() }}”.</p>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,108 @@
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  border-radius: 16px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.theme[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.mock {
+  position: relative;
+  display: flex;
+  height: 76px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.half {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+}
+.half.light {
+  background: #f4f1ea;
+}
+.half.dark {
+  background: #15161a;
+}
+.half i {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--accent);
+}
+.half b {
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.14);
+}
+.half.dark b {
+  background: rgb(255 255 255 / 0.18);
+}
+.half b.short {
+  width: 60%;
+}
+/* Claro y oscuro muestran solo su mitad; sistema muestra ambas */
+.mock[data-mode='light'] .dark,
+.mock[data-mode='dark'] .light {
+  display: none;
+}
+
+.radio {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  transition: box-shadow 160ms var(--ease-out);
+}
+.theme[aria-checked='true'] .radio {
+  box-shadow: inset 0 0 0 5px var(--accent);
+}
+
+.accent {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--c);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+}
+.accent app-icon {
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 160ms ease, transform 220ms var(--ease-out);
+}
+.accent[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--raised), 0 0 0 4px var(--c);
+}
+.accent[aria-checked='true'] app-icon {
+  opacity: 1;
+  transform: none;
+}
+
+.pref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(14px * var(--density)) 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.pref:last-child {
+  box-shadow: none;
+}

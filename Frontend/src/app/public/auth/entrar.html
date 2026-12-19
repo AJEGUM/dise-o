@@ -1,0 +1,81 @@
+<h1 class="title rise">Entra a tu estudio</h1>
+<p class="rise mt-3 text-[var(--ink-soft)]" style="--d: 50ms">
+  ¿No tienes cuenta? <a routerLink="/registro" class="text-link">Crea una</a>
+</p>
+
+<div class="rise mt-8" style="--d: 100ms">
+  <app-social-auth />
+</div>
+
+<p class="divider rise" style="--d: 140ms">o con tu correo</p>
+
+<form [formRoot]="f" class="rise" style="--d: 170ms" aria-label="Entrar con correo">
+  <div>
+    <label for="login-email" class="label">Correo</label>
+    <input
+      #emailInput
+      id="login-email"
+      type="email"
+      class="field"
+      autocomplete="email"
+      inputmode="email"
+      placeholder="tu@estudio.co"
+      [formField]="f.email"
+      [attr.aria-invalid]="err(f.email) ? 'true' : null"
+      [attr.aria-describedby]="err(f.email) ? 'login-email-err' : null"
+    />
+    @if (err(f.email); as msg) {
+      <p id="login-email-err" class="err"><app-icon [icon]="icons.CircleAlert" [size]="14" />{{ msg }}</p>
+    }
+  </div>
+
+  <div class="mt-4">
+    <div class="flex items-baseline justify-between gap-3">
+      <label for="login-pw" class="label">Contraseña</label>
+      <button type="button" class="link-btn" (click)="forgot()">¿La olvidaste?</button>
+    </div>
+    <div class="pw">
+      <input
+        #pwInput
+        id="login-pw"
+        class="field"
+        autocomplete="current-password"
+        [type]="showPw() ? 'text' : 'password'"
+        [formField]="f.password"
+        [attr.aria-invalid]="err(f.password) ? 'true' : null"
+        [attr.aria-describedby]="err(f.password) ? 'login-pw-err' : null"
+      />
+      <button
+        type="button"
+        class="eye"
+        aria-label="Mostrar contraseña"
+        aria-controls="login-pw"
+        [attr.aria-pressed]="showPw()"
+        (click)="showPw.set(!showPw())"
+      >
+        <span class="eye-ico" [attr.data-on]="showPw()">
+          <app-icon class="i-show" [icon]="icons.Eye" [size]="18" />
+          <app-icon class="i-hide" [icon]="icons.EyeOff" [size]="18" />
+        </span>
+      </button>
+    </div>
+    @if (err(f.password); as msg) {
+      <p id="login-pw-err" class="err"><app-icon [icon]="icons.CircleAlert" [size]="14" />{{ msg }}</p>
+    }
+  </div>
+
+  <label class="check mt-5">
+    <input type="checkbox" [formField]="f.remember" />
+    Recordarme en este equipo
+  </label>
+
+  @if (serverError(); as msg) {
+    <p class="alert" role="alert"><app-icon [icon]="icons.CircleAlert" [size]="16" />{{ msg }}</p>
+  }
+
+  <button type="submit" class="btn btn-primary submit" [class.busy]="f().submitting()" [attr.aria-busy]="f().submitting()">
+    <span class="idle-face">Entrar</span>
+    <span class="busy-face" aria-hidden="true"><span class="spinner"></span>Entrando…</span>
+  </button>
+  <p class="sr-only" aria-live="polite">{{ f().submitting() ? 'Entrando…' : '' }}</p>
+</form>

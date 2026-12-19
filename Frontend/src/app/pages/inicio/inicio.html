@@ -1,0 +1,131 @@
+<section class="rise pt-4 sm:pt-8" style="--d: 0ms">
+  <h1 class="font-display text-[clamp(2rem,5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em]">
+    {{ greeting }}, {{ firstName() }}.
+  </h1>
+  <p class="mt-3 max-w-xl text-[1.02rem] text-[var(--ink-soft)]">
+    Tienes {{ stats()[2].value }} entregas en los próximos 30 días. La más cercana es
+    <button type="button" class="link" (click)="open(upcoming()[0].id)">{{ upcoming()[0].name }}</button>,
+    {{ daysLong(upcoming()[0].days) }}.
+  </p>
+</section>
+
+<!-- Cifras -->
+<section class="card stats rise mt-8" style="--d: 60ms" aria-label="Resumen">
+  @for (s of stats(); track s.label) {
+    <div class="stat">
+      <p class="text-[0.82rem] text-[var(--muted)]">{{ s.label }}</p>
+      <p class="mt-2 font-display text-[2.4rem] font-semibold leading-none tracking-tight tabular-nums">
+        <span [appCountUp]="s.value"></span><span class="text-xl text-[var(--muted)]">{{ s.unit }}</span>
+      </p>
+    </div>
+  }
+</section>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+  <!-- Gráfica de horas -->
+  <section class="card rise p-5 sm:p-7" style="--d: 110ms" aria-labelledby="horas-t">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h2 id="horas-t" class="font-display text-xl font-semibold tracking-tight">Horas del equipo</h2>
+        <p class="mt-1 text-sm text-[var(--muted)]">
+          <span class="font-semibold tabular-nums text-[var(--ink)]">{{ total() }} h</span> en total · pico el
+          {{ peak().label.toLowerCase() }} con {{ peak().value }} h
+        </p>
+      </div>
+      <app-segmented [options]="rangeOptions" [(value)]="range" label="Rango de la gráfica" />
+    </div>
+
+    <div class="chart mt-8" role="img" [attr.aria-label]="'Horas por ' + (range() === 'semana' ? 'día' : 'semana') + ', total ' + total() + ' horas'">
+      @for (d of series(); track d.label; let i = $index) {
+        <div
+          class="col"
+          (mouseenter)="hovered.set(i)"
+          (mouseleave)="hovered.set(null)"
+          [class.dim]="hovered() !== null && hovered() !== i"
+        >
+          <div class="track">
+            <span
+              class="bar"
+              [class.peak]="d === peak()"
+              [style.transform]="'scaleY(' + d.value / maxValue() + ')'"
+              [style.--i]="i"
+            ></span>
+            <span class="value" [class.show]="hovered() === i" [style.bottom.%]="(d.value / maxValue()) * 100">{{ d.value }} h</span>
+          </div>
+          <span class="mt-3 text-xs text-[var(--muted)]">{{ d.label }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Próximas entregas -->
+  <section class="card rise p-5 sm:p-7" style="--d: 150ms" aria-labelledby="entregas-t">
+    <div class="flex items-center justify-between">
+      <h2 id="entregas-t" class="font-display text-xl font-semibold tracking-tight">Próximas entregas</h2>
+      <a routerLink="/app/proyectos" class="more">Ver todo <app-icon [icon]="ArrowRight" [size]="15" /></a>
+    </div>
+    <ul class="mt-5 flex flex-col">
+      @for (p of upcoming(); track p.id) {
+        <li>
+          <button type="button" class="due pressable" (click)="open(p.id)">
+            <span class="swatch" [style.background]="p.colors[1]"></span>
+            <span class="min-w-0 flex-1 text-left">
+              <span class="block truncate font-medium">{{ p.name }}</span>
+              <span class="mt-2 flex items-center gap-2">
+                <span class="mini"><span [style.transform]="'scaleX(' + p.progress / 100 + ')'" [style.background]="p.colors[1]"></span></span>
+                <span class="text-xs tabular-nums text-[var(--muted)]">{{ p.progress }}%</span>
+              </span>
+            </span>
+            <span class="text-right">
+              <span class="block text-sm font-medium">{{ formatDue(p.due) }}</span>
+              <span class="block text-xs" [style.color]="p.days <= 10 ? 'var(--accent)' : 'var(--muted)'">{{ daysText(p.days) }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+</div>
+
+<div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
+  <!-- En curso -->
+  <section class="rise" style="--d: 190ms" aria-labelledby="curso-t">
+    <div class="flex items-center justify-between px-1">
+      <h2 id="curso-t" class="font-display text-xl font-semibold tracking-tight">En curso</h2>
+      <a routerLink="/app/proyectos" class="more">Proyectos <app-icon [icon]="ArrowRight" [size]="15" /></a>
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      @for (p of store.active().slice(0, 4); track p.id) {
+        <button type="button" class="tile card pressable" (click)="open(p.id)">
+          <app-project-cover class="aspect-[16/8] rounded-t-[18px]" [project]="p" />
+          <span class="flex items-center gap-3 p-4">
+            <span class="min-w-0 flex-1 text-left">
+              <span class="block truncate font-semibold">{{ p.name }}</span>
+              <span class="block truncate text-sm text-[var(--muted)]">{{ p.client }}</span>
+            </span>
+            <app-avatars [ids]="p.team" [size]="26" />
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Actividad -->
+  <section class="card rise p-5 sm:p-7" style="--d: 230ms" aria-labelledby="act-t">
+    <h2 id="act-t" class="font-display text-xl font-semibold tracking-tight">Actividad</h2>
+    <ol class="feed mt-5">
+      @for (a of activity; track $index) {
+        <li class="flex gap-3">
+          <app-avatars [ids]="[a.who]" [size]="30" />
+          <p class="pt-1 text-sm leading-snug text-[var(--ink-soft)]">
+            <span class="font-semibold text-[var(--ink)]">{{ memberById(a.who).name.split(' ')[0] }}</span>
+            {{ a.what }} <span class="font-medium text-[var(--ink)]">{{ a.target }}</span>
+            <span class="mt-0.5 block text-xs text-[var(--muted)]">{{ a.when }}</span>
+          </p>
+        </li>
+      }
+    </ol>
+  </section>
+</div>
+
+<p class="mt-10 text-center text-xs text-[var(--muted)]">Datos de ejemplo para la demo.</p>

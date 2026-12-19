@@ -1,0 +1,133 @@
+<section class="rise pt-4 sm:pt-8">
+  <h1 class="font-display text-[clamp(2rem,5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em]">Ajustes</h1>
+  <p class="mt-3 max-w-xl text-[1.02rem] text-[var(--ink-soft)]">
+    Los cambios se aplican al momento y se guardan en este navegador.
+  </p>
+</section>
+
+<div class="mt-8 flex max-w-3xl flex-col gap-6">
+  <!-- Apariencia -->
+  <section class="card rise p-5 sm:p-7" style="--d: 60ms" aria-labelledby="apariencia-t">
+    <h2 id="apariencia-t" class="font-display text-xl font-semibold tracking-tight">Apariencia</h2>
+
+    <p class="mt-5 text-sm font-medium">Tema</p>
+    <div class="themes mt-3" role="radiogroup" aria-label="Tema">
+      @for (t of themes; track t.value) {
+        <button type="button" role="radio" class="theme pressable" [attr.aria-checked]="s.theme() === t.value" (click)="s.theme.set(t.value)">
+          <!-- Vista previa real de cada tema -->
+          <span class="mock" [attr.data-mode]="t.value">
+            <span class="half light"><i></i><b></b><b class="short"></b></span>
+            <span class="half dark"><i></i><b></b><b class="short"></b></span>
+          </span>
+          <span class="mt-2.5 flex items-center gap-2 text-sm font-medium">
+            <span class="radio"></span>{{ t.label }}
+          </span>
+        </button>
+      }
+    </div>
+
+    <p class="mt-7 text-sm font-medium">Color de acento</p>
+    <div class="mt-3 flex flex-wrap gap-3" role="radiogroup" aria-label="Color de acento">
+      @for (a of accents; track a.id) {
+        <button
+          type="button"
+          role="radio"
+          class="accent pressable"
+          [style.--c]="a.value"
+          [attr.aria-checked]="s.accentId() === a.id"
+          (click)="setAccent(a.id)"
+          [attr.aria-label]="a.name"
+          [title]="a.name"
+        >
+          <app-icon [icon]="Check" [size]="16" [stroke]="3" />
+        </button>
+      }
+    </div>
+
+    <div class="mt-7 grid gap-6 sm:grid-cols-2">
+      <div>
+        <p class="text-sm font-medium">Densidad</p>
+        <p class="mb-3 mt-0.5 text-xs text-[var(--muted)]">Ajusta el espacio entre elementos.</p>
+        <app-segmented [options]="densities" [value]="s.density()" (valueChange)="s.density.set($event)" label="Densidad" />
+      </div>
+      <div>
+        <p class="text-sm font-medium">Movimiento</p>
+        <p class="mb-3 mt-0.5 text-xs text-[var(--muted)]">Reducido cambia desplazamientos por fundidos.</p>
+        <app-segmented [options]="motions" [value]="s.motion()" (valueChange)="s.motion.set($event)" label="Movimiento" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Barra lateral y avisos -->
+  <section class="card rise p-5 sm:p-7" style="--d: 100ms" aria-labelledby="pref-t">
+    <h2 id="pref-t" class="font-display text-xl font-semibold tracking-tight">Preferencias</h2>
+    <ul class="mt-3">
+      <li class="pref">
+        <div>
+          <p class="text-sm font-medium">Barra lateral compacta</p>
+          <p class="text-xs text-[var(--muted)]">Solo iconos en pantallas grandes. También con el botón junto al logo.</p>
+        </div>
+        <app-switch [checked]="s.collapsed()" (checkedChange)="s.collapsed.set($event)" label="Barra lateral compacta" />
+      </li>
+      <li class="pref">
+        <div>
+          <p class="text-sm font-medium">Comentarios</p>
+          <p class="text-xs text-[var(--muted)]">Avisar cuando alguien comente un proyecto tuyo.</p>
+        </div>
+        <app-switch [(checked)]="notif.comments" label="Avisos de comentarios" />
+      </li>
+      <li class="pref">
+        <div>
+          <p class="text-sm font-medium">Entregas próximas</p>
+          <p class="text-xs text-[var(--muted)]">Recordatorio tres días antes de cada fecha.</p>
+        </div>
+        <app-switch [(checked)]="notif.deadlines" label="Avisos de entregas" />
+      </li>
+      <li class="pref">
+        <div>
+          <p class="text-sm font-medium">Resumen semanal</p>
+          <p class="text-xs text-[var(--muted)]">Un correo los lunes con el avance del estudio.</p>
+        </div>
+        <app-switch [(checked)]="notif.weekly" label="Resumen semanal" />
+      </li>
+    </ul>
+  </section>
+
+  <!-- Perfil -->
+  <section class="card rise p-5 sm:p-7" style="--d: 140ms" aria-labelledby="perfil-t">
+    <h2 id="perfil-t" class="font-display text-xl font-semibold tracking-tight">Perfil</h2>
+    <form class="mt-5 grid gap-4 sm:grid-cols-2" (submit)="saveProfile($event)">
+      <label class="flex flex-col gap-1.5 text-sm font-medium">
+        Nombre
+        <input class="field font-normal" [value]="name()" (input)="name.set($any($event.target).value)" autocomplete="name" required />
+      </label>
+      <label class="flex flex-col gap-1.5 text-sm font-medium">
+        Cargo
+        <input class="field font-normal" [value]="role()" (input)="role.set($any($event.target).value)" />
+      </label>
+      <label class="flex flex-col gap-1.5 text-sm font-medium sm:col-span-2">
+        Correo
+        <input
+          class="field font-normal"
+          type="email"
+          [value]="email()"
+          (input)="email.set($any($event.target).value)"
+          autocomplete="email"
+          [attr.aria-invalid]="!emailOk()"
+          aria-describedby="email-msg"
+        />
+        <span id="email-msg" class="min-h-4 text-xs font-normal" [style.color]="emailOk() ? 'var(--muted)' : '#c2362b'">
+          {{ emailOk() ? 'Lo usamos para los avisos.' : 'Revisa el correo: falta algo como nombre@dominio.com' }}
+        </span>
+      </label>
+      <div class="flex items-center justify-end gap-2 sm:col-span-2">
+        @if (dirty()) {
+          <button type="button" class="btn btn-ghost" (click)="name.set(s.name()); email.set(s.email()); role.set(s.role())">Descartar</button>
+        }
+        <button type="submit" class="btn btn-primary disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!dirty() || !emailOk()">
+          Guardar cambios
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

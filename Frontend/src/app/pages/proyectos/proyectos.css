@@ -1,0 +1,213 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 260px;
+  height: 42px;
+  padding: 0 8px 0 14px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 150ms ease;
+}
+.search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  outline: none;
+  font-size: 0.92rem;
+}
+.search input::placeholder {
+  color: var(--muted);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.clear {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.clear:hover {
+  background: var(--line);
+}
+
+.cats {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.select {
+  height: 38px;
+  padding: 0 32px 0 12px;
+  border-radius: 11px;
+  font-size: 0.85rem;
+  font-weight: 520;
+  color: var(--ink);
+  background: var(--canvas)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 11px center;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  appearance: none;
+  cursor: pointer;
+}
+
+.views {
+  display: flex;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.views button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+.views button[aria-checked='true'] {
+  color: var(--ink);
+  background: var(--raised);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- Tarjetas ---------- */
+.pcard {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  animation: card-in 420ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i), 8) * 40ms + 80ms);
+  transition: transform 160ms var(--ease-out), box-shadow 200ms ease;
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+.cover {
+  position: relative;
+  overflow: hidden;
+}
+.cover app-project-cover ::ng-deep svg {
+  transition: transform 600ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pcard:hover {
+    box-shadow: var(--shadow-pop);
+  }
+  .pcard:hover .cover app-project-cover ::ng-deep svg {
+    transform: scale(1.05);
+  }
+}
+
+.chip {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: color-mix(in oklab, var(--raised) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.chip.static {
+  position: static;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.chip::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+.chip[data-tone='review']::before {
+  background: var(--color-ochre);
+}
+.chip[data-tone='done']::before {
+  background: var(--color-moss);
+}
+
+.progress {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  transition: transform 500ms var(--ease-out);
+}
+
+/* ---------- Lista ---------- */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 12px 18px;
+  cursor: pointer;
+  box-shadow: inset 0 -1px 0 var(--line);
+  animation: row-in 320ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i), 10) * 25ms);
+  transition: background-color 150ms ease;
+}
+.row:last-child {
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    background: var(--line);
+  }
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.empty {
+  padding: 56px 24px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcard,
+  .row {
+    animation-name: fade;
+  }
+}

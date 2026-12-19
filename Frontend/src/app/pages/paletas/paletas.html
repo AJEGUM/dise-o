@@ -1,0 +1,134 @@
+<section class="rise pt-4 sm:pt-8">
+  <h1 class="font-display text-[clamp(2rem,5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em]">Paletas</h1>
+  <p class="mt-3 max-w-xl text-[1.02rem] text-[var(--ink-soft)]">
+    Genera combinaciones, bloquea los colores que te gusten y revisa si el texto se lee bien.
+    Pulsa <span class="kbd">Espacio</span> para una nueva.
+  </p>
+</section>
+
+<!-- Generador -->
+<section class="rise mt-8" style="--d: 60ms" aria-label="Generador de paletas">
+  <div class="flex flex-wrap items-center gap-3">
+    <div class="max-w-full overflow-x-auto">
+      <app-segmented [options]="modes" [(value)]="mode" label="Armonía" />
+    </div>
+    <div class="ml-auto flex gap-2">
+      <button type="button" class="btn btn-ghost" (click)="save()">
+        <app-icon [icon]="icons.Bookmark" [size]="16" /> Guardar
+      </button>
+      <button type="button" class="btn btn-primary" (click)="generate()">
+        <app-icon [icon]="icons.Shuffle" [size]="16" /> Generar
+      </button>
+    </div>
+  </div>
+
+  <div class="swatches card mt-4">
+    @for (c of colors(); track $index; let i = $index) {
+      <div class="swatch" [style.background]="c" [style.color]="readableOn(c)" [style.--i]="i">
+        <button type="button" class="hex" (click)="copy(i)" [attr.aria-label]="'Copiar ' + c">
+          <span class="font-display text-lg font-semibold tracking-tight sm:text-xl">{{ c.toUpperCase().slice(1) }}</span>
+          <span class="copy-icon" [class.done]="copied() === i">
+            <app-icon class="a" [icon]="icons.Copy" [size]="15" />
+            <app-icon class="b" [icon]="icons.Check" [size]="15" [stroke]="2.5" />
+          </span>
+        </button>
+        <button
+          type="button"
+          class="lock"
+          [class.on]="locked()[i]"
+          (click)="toggleLock(i)"
+          [attr.aria-pressed]="locked()[i]"
+          [attr.aria-label]="locked()[i] ? 'Desbloquear color' : 'Bloquear color'"
+        >
+          <app-icon [icon]="locked()[i] ? icons.Lock : icons.LockOpen" [size]="15" />
+        </button>
+      </div>
+    }
+  </div>
+</section>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+  <!-- Contraste -->
+  <section class="card rise p-5 sm:p-7" style="--d: 120ms" aria-labelledby="contraste-t">
+    <h2 id="contraste-t" class="font-display text-xl font-semibold tracking-tight">Contraste</h2>
+    <p class="mt-1 text-sm text-[var(--muted)]">Elige un color para el texto y otro para el fondo.</p>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+      <div>
+        <p class="mb-2 text-xs font-medium text-[var(--muted)]">Texto</p>
+        <div class="picks" role="radiogroup" aria-label="Color del texto">
+          @for (c of colors(); track $index; let i = $index) {
+            <button type="button" role="radio" class="pick" [style.background]="c" [attr.aria-checked]="fg() === i" (click)="fg.set(i)" [attr.aria-label]="c"></button>
+          }
+        </div>
+      </div>
+      <div>
+        <p class="mb-2 text-xs font-medium text-[var(--muted)]">Fondo</p>
+        <div class="picks" role="radiogroup" aria-label="Color del fondo">
+          @for (c of colors(); track $index; let i = $index) {
+            <button type="button" role="radio" class="pick" [style.background]="c" [attr.aria-checked]="bg() === i" (click)="bg.set(i)" [attr.aria-label]="c"></button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="preview mt-5" [style.background]="colors()[bg()]" [style.color]="colors()[fg()]">
+      <p class="font-display text-[1.7rem] font-bold leading-tight tracking-tight">Diseñar es decidir.</p>
+      <p class="mt-2 max-w-sm text-[0.95rem] leading-relaxed">
+        Este párrafo usa el tamaño normal de lectura para que juzgues el contraste en condiciones reales.
+      </p>
+    </div>
+
+    <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <p class="font-display text-4xl font-semibold tabular-nums tracking-tight">
+        {{ ratio().toFixed(2) }}<span class="text-xl text-[var(--muted)]">:1</span>
+      </p>
+      <ul class="flex flex-wrap gap-2">
+        @for (c of checks(); track c.label) {
+          <li class="check" [class.ok]="c.ok">
+            <app-icon [icon]="c.ok ? icons.Check : icons.Lock" [size]="13" [stroke]="2.5" />
+            {{ c.label }}
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Guardadas -->
+  <section class="card rise p-5 sm:p-7" style="--d: 160ms" aria-labelledby="guardadas-t">
+    <h2 id="guardadas-t" class="font-display text-xl font-semibold tracking-tight">Guardadas</h2>
+    <p class="mt-1 text-sm text-[var(--muted)]">Toca una para cargarla. Mantén presionado el bote para borrarla.</p>
+
+    <ul class="mt-5 flex flex-col gap-2.5">
+      @for (s of saved(); track s.id) {
+        <li class="saved">
+          <button type="button" class="strip pressable" (click)="loadSaved(s)" aria-label="Cargar paleta">
+            @for (c of s.colors; track $index) {
+              <span [style.background]="c"></span>
+            }
+          </button>
+          <button
+            type="button"
+            class="hold"
+            [class.holding]="holding() === s.id"
+            (pointerdown)="holdStart(s.id, $event)"
+            (pointerup)="holdEnd()"
+            (pointerleave)="holdEnd()"
+            (pointercancel)="holdEnd()"
+            (keydown.enter)="holdStart(s.id, $event)"
+            (keyup.enter)="holdEnd()"
+            (contextmenu)="$event.preventDefault()"
+            aria-label="Mantén presionado para borrar"
+          >
+            <app-icon [icon]="icons.Trash2" [size]="16" />
+            <span class="fill" aria-hidden="true"><app-icon [icon]="icons.Trash2" [size]="16" /></span>
+          </button>
+        </li>
+      } @empty {
+        <li class="rounded-2xl px-4 py-10 text-center text-sm text-[var(--muted)] shadow-[inset_0_0_0_1.5px_var(--line-strong)] [border-style:dashed]">
+          Aún no hay paletas guardadas.
+        </li>
+      }
+    </ul>
+  </section>
+</div>

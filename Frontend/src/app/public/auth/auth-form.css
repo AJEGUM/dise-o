@@ -1,0 +1,250 @@
+/* Estilos compartidos por /entrar y /registro */
+:host {
+  display: block;
+  /* Entre entrar y registro solo se transiciona el formulario (ver styles.css) */
+  view-transition-name: auth-form;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 22px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  font-weight: 580;
+}
+.field {
+  height: 2.9rem;
+}
+.field[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px #c23a1c;
+}
+.field[aria-invalid='true']:focus {
+  box-shadow: inset 0 0 0 2px #c23a1c;
+}
+
+/* Mensaje de error: aparece corto y rápido, sin empujar con brusquedad */
+.err {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  font-weight: 520;
+  color: #b3341a;
+  animation: err-in 180ms var(--ease-out) both;
+}
+:host-context([data-theme='dark']) .err {
+  color: #ff8a6b;
+}
+:host-context([data-theme='dark']) .field[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px #ff8a6b;
+}
+@keyframes err-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+/* Campo de contraseña con botón para mostrarla */
+.pw {
+  position: relative;
+}
+.pw .field {
+  padding-right: 3rem;
+}
+/* Oculta el botón nativo de Edge: ya hay uno propio */
+.pw .field::-ms-reveal,
+.pw .field::-ms-clear {
+  display: none;
+}
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--muted);
+  transform: translateY(-50%);
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .eye:hover {
+    color: var(--ink);
+    background: var(--line);
+  }
+}
+.eye-ico {
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+.eye-ico app-icon {
+  position: absolute;
+  inset: 0;
+  transition: opacity 160ms ease, transform 200ms var(--ease-out), filter 160ms ease;
+}
+.eye-ico[data-on='true'] .i-show,
+.eye-ico[data-on='false'] .i-hide {
+  opacity: 0;
+  transform: scale(0.7);
+  filter: blur(2px);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--accent-strong);
+  cursor: pointer;
+}
+
+/* Botón de enviar: etiqueta y estado de carga en la misma celda, sin saltos de ancho */
+.submit {
+  display: grid;
+  width: 100%;
+  height: 3rem;
+  margin-top: 22px;
+  font-size: 0.98rem;
+}
+.submit > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: opacity 180ms ease, filter 180ms ease, transform 220ms var(--ease-out);
+}
+.submit .busy-face {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(4px);
+}
+.submit.busy .idle-face {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(-4px);
+}
+.submit.busy .busy-face {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.submit.busy {
+  cursor: progress;
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 99px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  animation: spin 600ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.link-btn {
+  font-size: 0.85rem;
+  font-weight: 560;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-btn:hover {
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+  }
+}
+
+/* Medidor de seguridad de la contraseña */
+.meter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.meter span {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+.meter span::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--seg, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms var(--ease-out), background-color 200ms ease;
+  transition-delay: calc(var(--i) * 40ms);
+}
+.meter span.on::after {
+  transform: scaleX(1);
+}
+
+/* Error del servidor (credenciales, correo repetido, sin conexión) */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 520;
+  line-height: 1.4;
+  color: #8a2c14;
+  background: #fbe3da;
+  animation: err-in 200ms var(--ease-out) both;
+}
+.alert app-icon {
+  margin-top: 1px;
+}
+:host-context([data-theme='dark']) .alert {
+  color: #ffc2b0;
+  background: rgb(194 58 28 / 0.22);
+}

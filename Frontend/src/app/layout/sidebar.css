@@ -1,0 +1,398 @@
+:host {
+  display: contents;
+}
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: 288px;
+  height: 100dvh;
+  background: var(--surface);
+  box-shadow: inset -1px 0 0 var(--line);
+  overflow-x: clip;
+  touch-action: pan-y;
+  /* Móvil: cajón fuera de pantalla. Cerrar es más rápido que abrir. */
+  transform: translateX(-100%);
+  transition: transform 260ms var(--ease-out), width 300ms var(--ease-in-out);
+}
+.sidebar.is-open {
+  transform: translateX(0);
+  transition: transform 420ms var(--ease-drawer), width 300ms var(--ease-in-out);
+  box-shadow: var(--shadow-pop);
+}
+
+@media (min-width: 1024px) {
+  .sidebar {
+    width: 268px;
+    transform: none;
+    transition: width 300ms var(--ease-in-out);
+  }
+  .sidebar.is-collapsed {
+    width: 76px;
+    overflow: visible;
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgb(10 10 12 / 0.42);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+.backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- Etiquetas que se ocultan al colapsar ---------- */
+.label {
+  transition: opacity 160ms ease 90ms;
+}
+.is-collapsed .label {
+  position: absolute;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 90ms ease, visibility 0s 90ms;
+}
+.group-title.spaced {
+  margin-top: 24px;
+}
+@media (pointer: coarse) {
+  .search .kbd {
+    display: none;
+  }
+}
+.is-collapsed .group-title {
+  height: 0;
+  margin: 0;
+}
+
+.brand {
+  padding-left: 4px;
+}
+
+.icon-btn {
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-out);
+}
+.icon-btn:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+}
+.icon-btn app-icon {
+  transition: transform 300ms var(--ease-in-out);
+}
+.icon-btn.rotated app-icon {
+  transform: rotate(180deg);
+}
+/* Colapsada: el botón pasa a ser una manija en el borde */
+.is-collapsed .icon-btn.rotated {
+  position: absolute;
+  top: 22px;
+  right: -14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 40px;
+  padding: 0 8px 0 17px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .search:hover {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+}
+
+.scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.is-collapsed .scroll {
+  overflow: visible;
+}
+
+.group-title {
+  margin: 4px 0 8px;
+  padding-left: 17px;
+  font-size: 0.75rem;
+  font-weight: 560;
+  color: var(--muted);
+}
+
+.pill {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: var(--shadow-card);
+  transition: transform 280ms var(--ease-in-out);
+}
+:host-context([data-theme='dark']) .pill {
+  background: var(--line-strong);
+  box-shadow: none;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 10px 0 17px;
+  border-radius: 12px;
+  color: var(--ink-soft);
+  font-size: 0.925rem;
+  font-weight: 520;
+  cursor: pointer;
+}
+.nav-link app-icon {
+  color: var(--muted);
+  transition: color 150ms ease;
+}
+.nav-link.is-active {
+  color: var(--ink);
+  font-weight: 600;
+}
+.nav-link.is-active app-icon {
+  color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:not(.is-active):hover {
+    background: var(--line);
+    color: var(--ink);
+  }
+}
+
+.count {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dot-wrap {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+}
+
+/* ---------- Tooltips (solo con la barra colapsada) ---------- */
+.tip {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  z-index: 60;
+  padding: 6px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  font-weight: 560;
+  color: var(--canvas);
+  background: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.97);
+  transform-origin: left center;
+  transition: opacity 125ms var(--ease-out), transform 125ms var(--ease-out);
+}
+.tip.show {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+.tip.instant {
+  transition-duration: 0ms;
+}
+.sidebar:not(.is-collapsed) .tip {
+  display: none;
+}
+
+/* ---------- Interruptor de tema ---------- */
+.theme-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.theme-switch button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 560;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+.theme-switch button[aria-pressed='true'] {
+  color: var(--ink);
+}
+.thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 9px;
+  background: var(--raised);
+  box-shadow: var(--shadow-card);
+  transition: transform 260ms var(--ease-in-out);
+}
+:host-context([data-theme='dark']) .thumb {
+  background: var(--line-strong);
+}
+.thumb.right {
+  transform: translateX(100%);
+}
+.is-collapsed .theme-switch {
+  grid-template-columns: 1fr;
+}
+.is-collapsed .theme-switch .thumb,
+.is-collapsed .theme-switch button[aria-pressed='true'] {
+  display: none;
+}
+
+/* ---------- Usuario y menú ---------- */
+.user {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  padding: 0 10px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) {
+  .user:hover {
+    background: var(--line);
+  }
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent-strong);
+}
+
+.menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--raised);
+  box-shadow: var(--shadow-pop);
+  transform-origin: bottom left;
+  animation: menu-in 180ms var(--ease-out) both;
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+}
+.is-collapsed .menu {
+  left: calc(100% + 14px);
+  right: auto;
+  bottom: 0;
+  width: 220px;
+}
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.menu button:hover,
+.menu button:focus-visible {
+  background: var(--line);
+  color: var(--ink);
+}
+.menu hr {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .pill,
+  .thumb {
+    transition-duration: 0ms !important;
+  }
+}

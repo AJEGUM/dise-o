@@ -1,0 +1,82 @@
+<div class="scrim" [class.is-open]="open()" (click)="close()" aria-hidden="true"></div>
+
+<section
+  #sheet
+  class="sheet"
+  [class.is-open]="open()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-hidden]="!open()"
+  [attr.inert]="open() ? null : ''"
+  [attr.aria-label]="project()?.name ?? 'Proyecto'"
+>
+  @if (project(); as p) {
+    <div
+      class="handle"
+      (pointerdown)="dragStart($event)"
+      (pointermove)="dragMove($event)"
+      (pointerup)="dragEnd()"
+      (pointercancel)="dragEnd()"
+    >
+      <span></span>
+    </div>
+
+    <div class="relative mx-4 mt-1 overflow-hidden rounded-2xl sm:mx-5 sm:mt-5">
+      <app-project-cover class="aspect-[16/9]" [project]="p" />
+      <div class="absolute right-3 top-3 flex gap-2">
+        <button type="button" class="glass pressable" (click)="togglePin()" [attr.aria-label]="p.pinned ? 'Quitar de fijados' : 'Fijar en la barra lateral'">
+          <app-icon [icon]="p.pinned ? icons.PinOff : icons.Pin" [size]="16" />
+        </button>
+        <button #closeBtn type="button" class="glass pressable" (click)="close()" aria-label="Cerrar panel">
+          <app-icon [icon]="icons.X" [size]="16" />
+        </button>
+      </div>
+    </div>
+
+    <div class="body">
+      <p class="text-sm text-[var(--muted)]">{{ p.client }} · {{ p.category }}</p>
+      <h2 class="mt-1 font-display text-[1.9rem] font-bold leading-tight tracking-tight">{{ p.name }}</h2>
+      <p class="mt-3 text-[0.95rem] leading-relaxed text-[var(--ink-soft)]">{{ p.description }}</p>
+
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <div class="stat">
+          <p class="text-xs text-[var(--muted)]">Avance</p>
+          <p class="mt-1 font-display text-2xl font-semibold tabular-nums">{{ p.progress }}<span class="text-base text-[var(--muted)]">%</span></p>
+          <div class="bar mt-3"><span [style.transform]="'scaleX(' + p.progress / 100 + ')'" [style.background]="p.colors[1]"></span></div>
+        </div>
+        <div class="stat">
+          <p class="text-xs text-[var(--muted)]">Entrega</p>
+          <p class="mt-1 font-display text-2xl font-semibold">{{ formatDue(p.due) }}</p>
+          <p class="mt-2 flex items-center gap-1.5 text-xs text-[var(--muted)]">
+            <app-icon [icon]="icons.CalendarDays" [size]="13" /> {{ dueLabel() }}
+          </p>
+        </div>
+      </div>
+
+      <h3 class="mt-7 text-sm font-semibold">Tareas</h3>
+      <ul class="mt-2 flex flex-col gap-1">
+        @for (t of p.tasks; track t.label; let i = $index) {
+          <li>
+            <button type="button" class="task pressable" [class.done]="t.done" (click)="store.toggleTask(p.id, i)" [attr.aria-pressed]="t.done">
+              <span class="check"><app-icon [icon]="icons.Check" [size]="13" [stroke]="3" /></span>
+              <span class="text">{{ t.label }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+
+      <h3 class="mt-7 text-sm font-semibold">Equipo</h3>
+      <ul class="mt-3 flex flex-col gap-3">
+        @for (id of p.team; track id) {
+          <li class="flex items-center gap-3">
+            <app-avatars [ids]="[id]" [size]="34" />
+            <div class="leading-tight">
+              <p class="text-sm font-medium">{{ memberById(id).name }}</p>
+              <p class="text-xs text-[var(--muted)]">{{ memberById(id).role }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</section>

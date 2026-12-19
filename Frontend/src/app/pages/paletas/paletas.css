@@ -1,0 +1,222 @@
+.swatches {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .swatches {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: 380px;
+  }
+}
+
+.swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 84px;
+  padding: 16px;
+  transition: background-color 220ms ease, color 220ms ease;
+  animation: swatch-in 520ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i) * 50ms + 100ms);
+}
+@media (min-width: 768px) {
+  .swatch {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 20px;
+  }
+}
+@keyframes swatch-in {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.hex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  border-radius: 10px;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.hex:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hex:hover {
+    background: color-mix(in oklab, currentColor 12%, transparent);
+  }
+}
+
+/* Copiar → check con un cruce desenfocado */
+.copy-icon {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  opacity: 0.7;
+}
+.copy-icon app-icon {
+  position: absolute;
+  inset: 0;
+  transition: opacity 180ms ease, transform 220ms var(--ease-out), filter 180ms ease;
+}
+.copy-icon .b,
+.copy-icon.done .a {
+  opacity: 0;
+  transform: scale(0.6);
+  filter: blur(2px);
+}
+.copy-icon.done .b {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.lock {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: inherit;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.lock:active {
+  transform: scale(0.94);
+}
+.lock.on {
+  opacity: 1;
+  background: color-mix(in oklab, currentColor 16%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lock:hover {
+    opacity: 1;
+  }
+}
+
+/* ---------- Contraste ---------- */
+.picks {
+  display: flex;
+  gap: 8px;
+}
+.pick {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), box-shadow 150ms ease;
+}
+.pick:active {
+  transform: scale(0.94);
+}
+.pick[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--raised), 0 0 0 4px var(--ink);
+}
+
+.preview {
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--line);
+  transition: color 200ms ease, background-color 200ms ease;
+}
+.check.ok {
+  color: var(--color-moss);
+  background: color-mix(in oklab, var(--color-moss) 14%, transparent);
+}
+
+/* ---------- Guardadas ---------- */
+.saved {
+  display: flex;
+  gap: 8px;
+  animation: saved-in 360ms var(--ease-out) backwards;
+}
+@keyframes saved-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.strip {
+  flex: 1;
+  display: flex;
+  height: 48px;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.strip span {
+  flex: 1;
+}
+
+.hold {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: var(--muted);
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: transform 160ms var(--ease-out);
+}
+.hold.holding {
+  transform: scale(0.96);
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #c2362b;
+  clip-path: inset(100% 0 0 0);
+  /* Soltar: rápido */
+  transition: clip-path 200ms var(--ease-out);
+}
+.hold.holding .fill {
+  clip-path: inset(0 0 0 0);
+  /* Mantener: lento y deliberado */
+  transition: clip-path 1100ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swatch,
+  .saved {
+    animation: none;
+  }
+}

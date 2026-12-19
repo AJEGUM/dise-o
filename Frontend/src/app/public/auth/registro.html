@@ -1,0 +1,118 @@
+<h1 class="title rise">Crea tu cuenta</h1>
+<p class="rise mt-3 text-[var(--ink-soft)]" style="--d: 50ms">
+  ¿Ya tienes una? <a routerLink="/entrar" class="text-link">Entra aquí</a>
+</p>
+
+<div class="rise mt-8" style="--d: 100ms">
+  <app-social-auth />
+</div>
+
+<p class="divider rise" style="--d: 140ms">o con tu correo</p>
+
+<form [formRoot]="f" class="rise" style="--d: 170ms" aria-label="Crear cuenta con correo">
+  <div>
+    <label for="reg-name" class="label">Nombre</label>
+    <input
+      #nameInput
+      id="reg-name"
+      class="field"
+      autocomplete="name"
+      placeholder="Cómo te llama tu equipo"
+      [formField]="f.name"
+      [attr.aria-invalid]="err(f.name) ? 'true' : null"
+      [attr.aria-describedby]="err(f.name) ? 'reg-name-err' : null"
+    />
+    @if (err(f.name); as msg) {
+      <p id="reg-name-err" class="err"><app-icon [icon]="icons.CircleAlert" [size]="14" />{{ msg }}</p>
+    }
+  </div>
+
+  <div class="mt-4">
+    <label for="reg-email" class="label">Correo</label>
+    <input
+      #emailInput
+      id="reg-email"
+      type="email"
+      class="field"
+      autocomplete="email"
+      inputmode="email"
+      placeholder="tu@estudio.co"
+      [formField]="f.email"
+      [attr.aria-invalid]="err(f.email) ? 'true' : null"
+      [attr.aria-describedby]="err(f.email) ? 'reg-email-err' : null"
+    />
+    @if (err(f.email); as msg) {
+      <p id="reg-email-err" class="err"><app-icon [icon]="icons.CircleAlert" [size]="14" />{{ msg }}</p>
+    }
+  </div>
+
+  <div class="mt-4">
+    <label for="reg-pw" class="label">Contraseña</label>
+    <div class="pw">
+      <input
+        #pwInput
+        id="reg-pw"
+        class="field"
+        autocomplete="new-password"
+        [type]="showPw() ? 'text' : 'password'"
+        [formField]="f.password"
+        [attr.aria-invalid]="err(f.password) ? 'true' : null"
+        [attr.aria-describedby]="err(f.password) ? 'reg-pw-err reg-pw-level' : 'reg-pw-level'"
+      />
+      <button
+        type="button"
+        class="eye"
+        aria-label="Mostrar contraseña"
+        aria-controls="reg-pw"
+        [attr.aria-pressed]="showPw()"
+        (click)="showPw.set(!showPw())"
+      >
+        <span class="eye-ico" [attr.data-on]="showPw()">
+          <app-icon class="i-show" [icon]="icons.Eye" [size]="18" />
+          <app-icon class="i-hide" [icon]="icons.EyeOff" [size]="18" />
+        </span>
+      </button>
+    </div>
+    <div class="meter" aria-hidden="true">
+      @for (i of segments; track i) {
+        <span [class.on]="strength() > i" [style.--i]="i" [style.--seg]="level().color"></span>
+      }
+    </div>
+    <p id="reg-pw-level" class="mt-1.5 text-[0.8rem] text-[var(--muted)]">
+      @if (strength() < 0) {
+        Mínimo 8 caracteres. Mezcla mayúsculas, números o símbolos.
+      } @else {
+        Seguridad: <span class="font-semibold text-[var(--ink-soft)]">{{ level().label }}</span>
+      }
+    </p>
+    @if (err(f.password); as msg) {
+      <p id="reg-pw-err" class="err"><app-icon [icon]="icons.CircleAlert" [size]="14" />{{ msg }}</p>
+    }
+  </div>
+
+  <div class="mt-5">
+    <label class="check">
+      <input
+        #termsInput
+        type="checkbox"
+        [formField]="f.terms"
+        [attr.aria-invalid]="err(f.terms) ? 'true' : null"
+        [attr.aria-describedby]="err(f.terms) ? 'reg-terms-err' : null"
+      />
+      <span>Acepto los términos de uso y la política de privacidad</span>
+    </label>
+    @if (err(f.terms); as msg) {
+      <p id="reg-terms-err" class="err"><app-icon [icon]="icons.CircleAlert" [size]="14" />{{ msg }}</p>
+    }
+  </div>
+
+  @if (serverError(); as msg) {
+    <p class="alert" role="alert"><app-icon [icon]="icons.CircleAlert" [size]="16" />{{ msg }}</p>
+  }
+
+  <button type="submit" class="btn btn-primary submit" [class.busy]="f().submitting()" [attr.aria-busy]="f().submitting()">
+    <span class="idle-face">Crear cuenta</span>
+    <span class="busy-face" aria-hidden="true"><span class="spinner"></span>Creando tu cuenta…</span>
+  </button>
+  <p class="sr-only" aria-live="polite">{{ f().submitting() ? 'Creando tu cuenta…' : '' }}</p>
+</form>

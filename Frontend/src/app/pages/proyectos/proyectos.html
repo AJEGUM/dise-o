@@ -1,0 +1,112 @@
+<section class="rise pt-4 sm:pt-8">
+  <h1 class="font-display text-[clamp(2rem,5vw,3.4rem)] font-bold leading-[1.02] tracking-[-0.03em]">Proyectos</h1>
+  <p class="mt-3 max-w-xl text-[1.02rem] text-[var(--ink-soft)]">
+    {{ store.projects().length }} proyectos del estudio. Abre uno para ver tareas, equipo y fechas.
+  </p>
+</section>
+
+<!-- Herramientas -->
+<section class="toolbar rise mt-8" style="--d: 60ms" aria-label="Filtros">
+  <label class="search">
+    <app-icon class="text-[var(--muted)]" [icon]="icons.Search" [size]="17" />
+    <input
+      type="search"
+      placeholder="Buscar por nombre o cliente"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+      aria-label="Buscar proyectos"
+    />
+    @if (query()) {
+      <button type="button" class="clear" (click)="query.set('')" aria-label="Limpiar búsqueda">
+        <app-icon [icon]="icons.X" [size]="14" />
+      </button>
+    }
+  </label>
+
+  <div class="cats">
+    <app-segmented [options]="catOptions" [(value)]="cat" label="Categoría" />
+  </div>
+
+  <div class="flex items-center gap-2">
+    <select class="select" [value]="status()" (change)="status.set($any($event.target).value)" aria-label="Estado">
+      @for (s of statuses; track s) {
+        <option [value]="s">{{ s === 'Todos' ? 'Todos los estados' : s }}</option>
+      }
+    </select>
+    <select class="select" [value]="sort()" (change)="sort.set($any($event.target).value)" aria-label="Ordenar">
+      <option value="entrega">Por entrega</option>
+      <option value="avance">Por avance</option>
+      <option value="nombre">Por nombre</option>
+    </select>
+    <div class="views" role="radiogroup" aria-label="Vista">
+      <button type="button" role="radio" [attr.aria-checked]="view() === 'grid'" (click)="view.set('grid')" aria-label="Cuadrícula">
+        <app-icon [icon]="icons.LayoutGrid" [size]="17" />
+      </button>
+      <button type="button" role="radio" [attr.aria-checked]="view() === 'list'" (click)="view.set('list')" aria-label="Lista">
+        <app-icon [icon]="icons.List" [size]="17" />
+      </button>
+    </div>
+  </div>
+</section>
+
+<p class="mt-5 text-sm text-[var(--muted)]" aria-live="polite">
+  {{ filtered().length }} {{ filtered().length === 1 ? 'resultado' : 'resultados' }}
+</p>
+
+@if (filtered().length) {
+  @if (view() === 'grid') {
+    <div class="mt-3 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      @for (p of filtered(); track p.id; let i = $index) {
+        <button type="button" class="pcard card pressable" (click)="open(p.id)" [style.--i]="i">
+          <div class="cover">
+            <app-project-cover class="aspect-[16/9]" [project]="p" />
+            <span class="chip" [attr.data-tone]="statusTone(p.status)">{{ p.status }}</span>
+          </div>
+          <div class="p-5 text-left">
+            <p class="text-xs text-[var(--muted)]">{{ p.category }} · {{ p.client }}</p>
+            <p class="mt-1 font-display text-xl font-semibold tracking-tight">{{ p.name }}</p>
+            <div class="mt-4 flex items-center gap-3">
+              <div class="progress flex-1"><span [style.transform]="'scaleX(' + p.progress / 100 + ')'" [style.background]="p.colors[1]"></span></div>
+              <span class="text-xs font-medium tabular-nums">{{ p.progress }}%</span>
+            </div>
+            <div class="mt-4 flex items-center justify-between">
+              <app-avatars [ids]="p.team" [size]="26" />
+              <span class="text-xs text-[var(--muted)]">Entrega {{ formatDue(p.due) }}</span>
+            </div>
+          </div>
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="card mt-3 overflow-hidden">
+      @for (p of filtered(); track p.id; let i = $index) {
+        <button type="button" class="row" (click)="open(p.id)" [style.--i]="i">
+          <app-project-cover class="size-12 shrink-0 rounded-xl" [project]="p" />
+          <span class="min-w-0 flex-1 text-left">
+            <span class="block truncate font-semibold">{{ p.name }}</span>
+            <span class="block truncate text-sm text-[var(--muted)]">{{ p.client }}</span>
+          </span>
+          <span class="hidden w-24 text-sm text-[var(--ink-soft)] md:block">{{ p.category }}</span>
+          <span class="hidden w-28 sm:flex"><span class="chip static" [attr.data-tone]="statusTone(p.status)">{{ p.status }}</span></span>
+          <span class="hidden w-40 items-center gap-2 lg:flex">
+            <span class="progress flex-1"><span [style.transform]="'scaleX(' + p.progress / 100 + ')'" [style.background]="p.colors[1]"></span></span>
+            <span class="w-9 text-right text-xs tabular-nums">{{ p.progress }}%</span>
+          </span>
+          <span class="w-16 text-right text-sm text-[var(--muted)]">{{ formatDue(p.due) }}</span>
+        </button>
+      }
+    </div>
+  }
+} @else {
+  <div class="empty card rise mt-3">
+    <svg viewBox="0 0 120 80" class="mx-auto h-20 w-auto" aria-hidden="true">
+      <rect x="14" y="18" width="62" height="44" rx="10" fill="var(--line-strong)" />
+      <rect x="44" y="10" width="62" height="44" rx="10" fill="var(--accent-soft)" />
+      <circle cx="75" cy="32" r="9" fill="none" stroke="var(--accent)" stroke-width="3" />
+      <path d="M82 39l8 8" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+    </svg>
+    <p class="mt-4 font-display text-xl font-semibold">Sin coincidencias</p>
+    <p class="mt-1 text-sm text-[var(--muted)]">Prueba con otro nombre o quita algún filtro.</p>
+    <button type="button" class="btn btn-ghost mt-5" (click)="reset()">Quitar filtros</button>
+  </div>
+}

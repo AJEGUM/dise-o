@@ -1,0 +1,164 @@
+<!-- Fondo del cajón móvil -->
+<div
+  class="backdrop lg:hidden"
+  [class.is-open]="ui.mobileNavOpen()"
+  (click)="ui.mobileNavOpen.set(false)"
+  aria-hidden="true"
+></div>
+
+<aside
+  #panel
+  class="sidebar"
+  [class.is-collapsed]="collapsed()"
+  [class.is-open]="ui.mobileNavOpen()"
+  aria-label="Navegación principal"
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
+>
+  <!-- Marca -->
+  <div class="flex h-16 items-center gap-3 px-4">
+    <a routerLink="/app" class="brand flex min-w-0 items-center gap-3" aria-label="Diseño, ir al inicio">
+      <svg viewBox="0 0 32 32" class="size-9 shrink-0" aria-hidden="true">
+        <rect width="32" height="32" rx="10" fill="var(--ink)" />
+        <path d="M9 23V9h6a7 7 0 0 1 0 14Z" fill="var(--accent)" />
+        <circle cx="22.5" cy="10.5" r="2.5" fill="var(--canvas)" />
+      </svg>
+      <span class="label flex flex-col leading-none">
+        <span class="font-display text-[1.15rem] font-bold tracking-tight">Diseño</span>
+        <span class="mt-1 text-xs text-muted">Estudio creativo</span>
+      </span>
+    </a>
+    <button
+      type="button"
+      class="icon-btn ml-auto hidden lg:grid"
+      [class.rotated]="collapsed()"
+      (click)="toggleCollapsed()"
+      [attr.aria-label]="collapsed() ? 'Expandir barra lateral' : 'Colapsar barra lateral'"
+      [attr.aria-expanded]="!collapsed()"
+    >
+      <app-icon [icon]="icons.ChevronsLeft" [size]="17" />
+    </button>
+    <button
+      type="button"
+      class="icon-btn ml-auto grid lg:hidden"
+      (click)="ui.mobileNavOpen.set(false)"
+      aria-label="Cerrar menú"
+    >
+      <app-icon [icon]="icons.X" [size]="18" />
+    </button>
+  </div>
+
+  <!-- Búsqueda -->
+  <div class="px-3 pb-3">
+    <button
+      type="button"
+      class="search pressable"
+      (click)="openPalette()"
+      (mouseenter)="tipEnter('buscar')"
+      (mouseleave)="tipLeave()"
+      aria-label="Buscar"
+    >
+      <app-icon [icon]="icons.Search" [size]="17" />
+      <span class="label flex-1 text-left">Buscar…</span>
+      <span class="label kbd">{{ isMac ? '⌘' : 'Ctrl' }} K</span>
+      <span class="tip" [class.show]="tip() === 'buscar'" [class.instant]="tipInstant()">Buscar</span>
+    </button>
+  </div>
+
+  <div class="scroll flex-1 px-3">
+    <p class="group-title label">Espacio</p>
+    <nav class="relative flex flex-col gap-1">
+      @if (route.activeIndex() >= 0) {
+        <span class="pill" [style.transform]="'translateY(' + pillY() + 'px)'" aria-hidden="true"></span>
+      }
+      @for (item of nav; track item.path; let i = $index) {
+        <a
+          [routerLink]="item.path"
+          class="nav-link pressable"
+          [class.is-active]="route.activeIndex() === i"
+          [attr.aria-current]="route.activeIndex() === i ? 'page' : null"
+          (mouseenter)="tipEnter(item.path)"
+          (mouseleave)="tipLeave()"
+        >
+          <app-icon [icon]="item.icon" [size]="18" />
+          <span class="label flex-1">{{ item.label }}</span>
+          @if (item.path === '/app/proyectos') {
+            <span class="label count">{{ activeCount() }}</span>
+          }
+          <span class="tip" [class.show]="tip() === item.path" [class.instant]="tipInstant()">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <p class="group-title spaced label">Fijados</p>
+    <ul class="flex flex-col gap-0.5">
+      @for (p of store.pinned(); track p.id) {
+        <li>
+          <button
+            type="button"
+            class="nav-link pressable w-full"
+            (click)="openProject(p.id)"
+            (mouseenter)="tipEnter(p.id)"
+            (mouseleave)="tipLeave()"
+          >
+            <span class="dot-wrap"><span class="dot" [style.background]="p.colors[1]"></span></span>
+            <span class="label flex-1 truncate text-left">{{ p.name }}</span>
+            <span class="label text-xs text-muted tabular-nums">{{ p.progress }}%</span>
+            <span class="tip" [class.show]="tip() === p.id" [class.instant]="tipInstant()">{{ p.name }}</span>
+          </button>
+        </li>
+      } @empty {
+        <li class="label px-3 py-2 text-sm text-muted">Fija proyectos desde su panel.</li>
+      }
+    </ul>
+  </div>
+
+  <!-- Pie: tema y usuario -->
+  <div class="flex flex-col gap-2 p-3">
+    <div class="theme-switch" role="group" aria-label="Tema">
+      <span class="thumb" [class.right]="settings.resolvedTheme() === 'dark'" aria-hidden="true"></span>
+      <button type="button" (click)="settings.theme.set('light')" [attr.aria-pressed]="settings.resolvedTheme() === 'light'" aria-label="Tema claro">
+        <app-icon [icon]="icons.Sun" [size]="16" /><span class="label">Claro</span>
+      </button>
+      <button type="button" (click)="settings.theme.set('dark')" [attr.aria-pressed]="settings.resolvedTheme() === 'dark'" aria-label="Tema oscuro">
+        <app-icon [icon]="icons.Moon" [size]="16" /><span class="label">Oscuro</span>
+      </button>
+    </div>
+
+    <div class="relative" #menuWrap>
+      @if (userMenu()) {
+        <div class="menu" role="menu">
+          <button type="button" role="menuitem" routerLink="/app/ajustes" (click)="userMenu.set(false)">
+            <app-icon [icon]="icons.UserRound" [size]="16" /> Perfil y ajustes
+          </button>
+          <button type="button" role="menuitem" (click)="shortcuts()">
+            <app-icon [icon]="icons.Keyboard" [size]="16" /> Atajos de teclado
+          </button>
+          <hr />
+          <button type="button" role="menuitem" (click)="logout()">
+            <app-icon [icon]="icons.LogOut" [size]="16" /> Cerrar sesión
+          </button>
+        </div>
+      }
+      <button
+        type="button"
+        class="user pressable"
+        (click)="userMenu.set(!userMenu())"
+        [attr.aria-expanded]="userMenu()"
+        aria-haspopup="menu"
+        (mouseenter)="tipEnter('user')"
+        (mouseleave)="tipLeave()"
+      >
+        <span class="avatar">{{ settings.initials() }}</span>
+        <span class="label flex min-w-0 flex-1 flex-col text-left leading-tight">
+          <span class="truncate text-sm font-semibold">{{ settings.name() }}</span>
+          <span class="truncate text-xs text-muted">{{ settings.role() }}</span>
+        </span>
+        <app-icon class="label text-muted" [icon]="icons.ChevronsUpDown" [size]="15" />
+        <span class="tip" [class.show]="tip() === 'user'" [class.instant]="tipInstant()">{{ settings.name() }}</span>
+      </button>
+    </div>
+  </div>
+</aside>
