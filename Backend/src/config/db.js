@@ -5,7 +5,10 @@ import { env } from './env.js';
 export const pool = mysql.createPool({
   ...env.db,
   waitForConnections: true,
-  connectionLimit: 10,
+  // Cada copia de la Lambda abre su propio pool: allá basta con 2 (DB_CONNECTION_LIMIT=2)
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT ?? 10),
+  // DB_SSL=rds: conexión cifrada y verificada con los certificados de Amazon RDS
+  ...(process.env.DB_SSL === 'rds' ? { ssl: 'Amazon RDS' } : {}),
   charset: 'utf8mb4',
 });
 
